@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // 按系统语言选版本：中文系统看中文，其他看英文；用户手动切过就照他选的
+  (function () {
+    var pref = null;
+    try { pref = localStorage.getItem('csbook.lang'); } catch (e) {}
+    var sys = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    var want = pref || (/^zh/i.test(sys) ? 'zh' : 'en');
+    if (want !== 'en') location.replace('../' + location.hash);
+  })();
+</script>
+<title>Bits to Qubits — a 187-chapter computer science book, one short section at a time</title>
+<meta name="description" content="An iPhone, iPad and Mac app that turns an eight-volume, 187-chapter computer science book into short sections you can actually finish: conclusions first, 195 hands-on labs, 671 figures, 1,847 review cards and a 434-term glossary. English and Chinese, works offline, no account, no ads.">
+<link rel="canonical" href="https://teancum.me/csbook-site/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://teancum.me/csbook-site/">
+<link rel="alternate" hreflang="en" href="https://teancum.me/csbook-site/en/">
+<link rel="alternate" hreflang="x-default" href="https://teancum.me/csbook-site/">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1017" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bits to Qubits">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:url" content="https://teancum.me/csbook-site/en/">
+<meta property="og:title" content="Bits to Qubits — a 187-chapter computer science book, one short section at a time">
+<meta property="og:description" content="An iPhone, iPad and Mac app that turns an eight-volume, 187-chapter computer science book into short sections you can actually finish: conclusions first, 195 hands-on labs, 671 figures, 1,847 review cards and a 434-term glossary. English and Chinese, works offline, no account, no ads.">
+<meta property="og:image" content="https://teancum.me/csbook-site/img/og-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: #F6F7F9; --surface: #FFFFFF; --sunken: #EDEFF3; --hair: #E1E4EA; --ink: #14171F; --ink2: #565D6E;
+    --ink3: #8B92A2; --accent: #3D4EF5; --accent-soft: #E6E9FF; --on-fill: #FFFFFF; --ok: #16935A; --ok-soft: #E2F5EB;
+    --warn: #B7791F; --warn-soft: #FDF3E1; --bad: #D23B3B; --bad-soft: #FDECEC;
+    --v1: #C2620A; --v2: #0B8A5C; --v3: #7440E8; --v4: #C72A78; --v5: #1F6FE0; --v6: #0B8C8C; --v7: #D23B3B; --v8: #0A7FB8;
+    --v1s: #FCEEDB; --v2s: #DEF5EA; --v3s: #ECE5FE; --v4s: #FBE3EF; --v5s: #E0ECFD; --v6s: #DDF4F3; --v7s: #FCE6E6; --v8s: #DDF0FA;
+    --bezel: #10131A; --shadow: 20, 23, 31; --glow: .30; --tint: rgba(61, 78, 245, .035);
+    --g1: #3D4EF5; --g2: #7B3FF2; --g3: #12B5CB;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --wrap: 1120px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0D1017; --surface: #171B25; --sunken: #1F2431; --hair: #2A3040; --ink: #E9EBF1; --ink2: #A0A8B8;
+      --ink3: #687083; --accent: #8A9DFF; --accent-soft: #1D2347; --on-fill: #10131A; --ok: #4ADE80; --ok-soft: #12301F;
+      --warn: #F6C26B; --warn-soft: #352A16; --bad: #FF7B7B; --bad-soft: #3B1A1A;
+      --v1: #FFB454; --v2: #4FDDA0; --v3: #B197FF; --v4: #FF8AC0; --v5: #6FB1FF; --v6: #45D6CF; --v7: #FF7F7F; --v8: #5CCBFF;
+      --v1s: #33260F; --v2s: #10301F; --v3s: #251B45; --v4s: #3A1629; --v5s: #13263F; --v6s: #0F302F; --v7s: #3A1818; --v8s: #0E2A3A;
+      --bezel: #05070B; --shadow: 0, 0, 0; --glow: .38; --tint: rgba(138, 157, 255, .04);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.7 var(--sans); overflow-x: hidden; overflow-wrap: break-word; }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  h1, h2, h3 { font-family: var(--round); font-weight: 700; line-height: 1.2; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  h2 { font-size: clamp(28px, 4vw, 40px); }
+  h3 { font-size: 20px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 18px; }
+  @media (min-width: 720px) { .wrap { padding: 0 32px; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* 顶栏 */
+  .bar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--paper) 84%, transparent);
+         backdrop-filter: saturate(1.5) blur(16px); -webkit-backdrop-filter: saturate(1.5) blur(16px);
+         border-bottom: 1px solid transparent; transition: border-color .2s; }
+  .bar.scrolled { border-bottom-color: var(--hair); }
+  .bar .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--round); font-weight: 700; font-size: 17px; white-space: nowrap; }
+  .brand img { width: 30px; height: 30px; border-radius: 7px; }
+  .bar nav { display: flex; gap: 22px; margin-left: auto; font-size: 15px; }
+  .bar nav a { color: var(--ink2); text-decoration: none; white-space: nowrap; }
+  .bar nav a:hover { color: var(--ink); }
+  .lang { font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; padding: 5px 12px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--hair); white-space: nowrap; }
+  .lang:hover { background: var(--surface); }
+  @media (max-width: 900px) { .bar nav { display: none; } .bar .lang { margin-left: auto; } }
+  @media (max-width: 420px) { .bar .wrap { gap: 10px; } .brand span { display: none; } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 13px 24px; font: 600 16px/1.3 var(--sans);
+         text-decoration: none; white-space: nowrap; transition: transform .15s, filter .15s, background .15s; }
+  a.btn:active { transform: scale(0.97); }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn-primary { background: linear-gradient(120deg, var(--g1), var(--g2)); color: #FFFFFF; box-shadow: 0 8px 20px -10px rgba(61, 78, 245, .8); }
+  a.btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary.soon { background: var(--ink); color: var(--paper); box-shadow: none; cursor: default; }
+  .btn-ghost { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--hair); }
+  .btn-ghost:hover { background: var(--surface); }
+  .bar .btn { padding: 8px 16px; font-size: 14px; }
+
+  /* 首屏 */
+  .hero { padding: 36px 0 28px; overflow-x: clip; }  /* 光晕伸出手机两侧，不能撑出横向滚动 */
+  .hero .wrap { display: grid; gap: 36px; align-items: center; }
+  @media (min-width: 940px) { .hero { padding: 64px 0 44px; } .hero .wrap { grid-template-columns: 1.02fr 0.98fr; gap: 48px; } }
+  .app-icon { width: 84px; height: 84px; border-radius: 22.37%; box-shadow: 0 0 0 1px rgba(var(--shadow), .06), 0 18px 30px -18px rgba(61, 78, 245, .7); margin-bottom: 22px; }
+  .eyebrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; font-size: 13px; font-weight: 600; color: var(--accent); }
+  .eyebrow span { background: var(--accent-soft); padding: 3px 11px; border-radius: 99px; white-space: nowrap; }
+  .hero h1 { font-size: clamp(42px, 6.4vw, 68px); letter-spacing: -0.02em; }
+  .hero .book-title { font-family: var(--round); font-weight: 600; font-size: clamp(18px, 2.2vw, 23px); margin: 8px 0 0;
+                      background: linear-gradient(100deg, var(--accent), var(--v3) 55%, var(--v8)); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; }
+  .promise { font-family: var(--round); font-weight: 700; font-size: clamp(22px, 3vw, 30px); line-height: 1.35; margin: 22px 0 0; max-width: 20em; text-wrap: balance; }
+  .lead { font-size: clamp(17px, 1.8vw, 19px); color: var(--ink2); margin: 14px 0 0; max-width: 33em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+  .fine { margin: 16px 0 0; font-size: 14px; color: var(--ink2); max-width: 38em; }
+  .fine b { color: var(--ink); font-weight: 600; }
+  .platform { margin: 6px 0 0; font-size: 14px; color: var(--ink3); }
+  .hero-visual { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 5%; width: 100%; max-width: 540px; margin: 0 auto; padding: 2% 2% 9%; }
+  .hero-visual.single { grid-template-columns: 1fr; max-width: 290px; padding-bottom: 2%; }
+  .hero-visual::before { content: ""; position: absolute; inset: 4% -10% 2%; z-index: 0; opacity: var(--glow); filter: blur(42px);
+                         background: radial-gradient(closest-side at 28% 34%, var(--g1), transparent 100%), radial-gradient(closest-side at 74% 64%, var(--g3), transparent 100%),
+                                     radial-gradient(closest-side at 58% 28%, var(--g2), transparent 100%); }
+  .hero-visual .phone { position: relative; z-index: 1; }
+  .hero-visual .phone:first-of-type { transform: rotate(-2deg); }
+  .hero-visual .phone:nth-of-type(2) { transform: translateY(10%) rotate(2deg); }
+
+  .phone { margin: 0; aspect-ratio: 600 / 1304; border-radius: 15% / 6.9%; padding: 3%; background: var(--bezel);
+           box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 30px 60px -26px rgba(var(--shadow), .5), 0 12px 24px -14px rgba(var(--shadow), .3); }
+  .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 12.6% / 5.8%; }
+
+  /* 数字 */
+  .stats ul { list-style: none; margin: 0; padding: 26px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 10px;
+              border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  @media (min-width: 900px) { .stats ul { grid-template-columns: repeat(6, 1fr); } }
+  .stats li { text-align: center; display: grid; gap: 2px; align-content: start; }
+  .stats b { font-family: var(--round); font-size: clamp(28px, 4vw, 40px); color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stats span { font-size: 14px; line-height: 1.4; color: var(--ink2); }
+
+  /* 各块 */
+  .block { padding: 84px 0 0; }
+  .block.tint { margin-top: 84px; padding: 84px 0; background: var(--tint); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .block.tint + .block { padding-top: 84px; }
+  .kicker { margin: 0 0 12px; font-family: var(--round); font-size: 14px; font-weight: 700; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+  .section-head { text-align: center; max-width: 42em; margin: 0 auto 40px; }
+  .section-head p:not(.kicker) { color: var(--ink2); margin: 16px 0 0; }
+  .split { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 940px) { .split { grid-template-columns: 1fr 1fr; gap: 64px; } .split.flip .copy { order: 2; } }
+  .copy > p:not(.kicker) { color: var(--ink2); margin: 18px 0 0; max-width: 32em; }
+  .copy > p.callout { margin: 24px 0 0; padding: 16px 20px; border-radius: 18px; background: var(--accent-soft); color: var(--ink); max-width: 34em; font-size: 15.5px; }
+  .callout b { color: var(--accent); }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; max-width: 540px; margin: 0 auto; width: 100%; padding: 0 3% 10%; }
+  .duo .phone:last-child { transform: translateY(11%); }
+  .solo { width: min(280px, 68vw); margin: 0 auto; }
+
+  .cards { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .cards li { background: var(--surface); border-radius: 20px; padding: 22px 22px 20px; box-shadow: 0 0 0 1px var(--hair); }
+  .cards .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; margin-bottom: 14px; background: var(--c-soft, var(--accent-soft)); color: var(--c, var(--accent)); }
+  .cards .ic svg { width: 24px; height: 24px; }
+  .cards p { margin: 8px 0 0; color: var(--ink2); font-size: 15.5px; }
+  .aside { margin: 22px 0 0; text-align: center; color: var(--ink2); font-size: 15px; }
+
+  /* 实验 */
+  .steps { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 10px; max-width: 34em; counter-reset: step; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; background: var(--surface); border-radius: 16px; padding: 12px 16px; box-shadow: 0 0 0 1px var(--hair); }
+  .steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; margin-top: 1px; border-radius: 50%; font: 700 15px var(--round);
+                      background: var(--accent-soft); color: var(--accent); }
+  .steps b { font-family: var(--round); }
+  .steps span { display: block; color: var(--ink2); font-size: 15px; line-height: 1.55; }
+
+  .demo { margin: 64px auto 0; max-width: 760px; background: var(--surface); border-radius: 26px; padding: clamp(20px, 4vw, 36px);
+          box-shadow: 0 0 0 1px var(--hair), 0 30px 60px -42px rgba(61, 78, 245, .55); }
+  .demo > p { color: var(--ink2); margin: 10px 0 0; font-size: 15.5px; }
+  .bits { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(4px, 1.2vw, 10px); margin: 24px 0 0; }
+  .bit { display: grid; gap: 6px; justify-items: center; }
+  .bit button { width: 100%; min-height: 52px; border: 0; border-radius: 14px; cursor: pointer; font: 700 clamp(20px, 3.4vw, 26px)/1 var(--mono);
+                background: var(--sunken); color: var(--ink3); box-shadow: inset 0 0 0 1px var(--hair); transition: background .15s, color .15s, transform .1s; -webkit-tap-highlight-color: transparent; }
+  .bit button:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+  .bit button:active { transform: scale(0.94); }
+  .bit button[aria-pressed="true"] { background: var(--accent); color: var(--on-fill); box-shadow: none; }
+  .bit:first-child button[aria-pressed="true"] { background: var(--bad); }
+  .bit .w { font: 500 11.5px/1.25 var(--mono); color: var(--ink3); text-align: center; }
+  .bit .w i { display: block; font-style: normal; color: var(--bad); }
+  .ops { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+  .ops button { border: 0; border-radius: 99px; padding: 9px 16px; cursor: pointer; font: 600 15px/1.2 var(--round); background: var(--accent-soft); color: var(--accent); min-height: 40px; }
+  .ops button:hover { filter: brightness(0.97) saturate(1.3); }
+  .readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 20px 0 0; }
+  @media (min-width: 640px) { .readouts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .readouts div { background: var(--sunken); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+  .readouts dt { font-size: 12.5px; color: var(--ink2); line-height: 1.4; }
+  .readouts dd { margin: 2px 0 0; font: 700 26px/1.25 var(--mono); font-variant-numeric: tabular-nums; }
+  .readouts dd.neg { color: var(--bad); }
+  .readouts small { display: block; font-size: 12px; line-height: 1.4; color: var(--ink3); min-height: 1.4em; }
+  .sums { margin: 14px 0 0; font: 500 13.5px/1.7 var(--mono); color: var(--ink2); }
+  .sums span { display: block; }
+  .demo .say { min-height: 1.6em; margin: 8px 0 0; color: var(--warn); font-weight: 600; font-size: 14.5px; }
+  .demo .more { font-size: 14px; color: var(--ink3); margin-top: 6px; }
+
+  .sub { text-align: center; margin: 72px 0 8px; font-size: clamp(22px, 3vw, 28px); }
+  .sub-note { text-align: center; color: var(--ink2); margin: 0 auto; max-width: 40em; }
+  .trio { display: grid; gap: 36px 28px; margin: 36px 0 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .shot { margin: 0; display: grid; gap: 18px; align-content: start; }
+  .shot .phone { width: min(260px, 70vw); margin: 0 auto; }
+  .shot figcaption { text-align: center; }
+  .shot figcaption b { display: block; font-family: var(--round); font-size: 17px; line-height: 1.4; }
+  .shot figcaption span { display: block; margin-top: 6px; color: var(--ink2); font-size: 14.5px; line-height: 1.6; }
+  .groups { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .groups li { background: var(--surface); border-radius: 18px; padding: 16px 18px; box-shadow: 0 0 0 1px var(--hair); border-top: 3px solid var(--c); }
+  .groups .name { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-family: var(--round); font-weight: 700; font-size: 16.5px; line-height: 1.35; }
+  .groups .name i { font: 700 13px var(--mono); font-style: normal; color: var(--c); background: var(--c-soft); padding: 2px 9px; border-radius: 99px; }
+  .groups p { margin: 8px 0 0; color: var(--ink2); font-size: 14px; line-height: 1.6; }
+
+  /* 全书 */
+  .book-layout { display: grid; gap: 36px; align-items: start; }
+  @media (min-width: 940px) { .book-layout { grid-template-columns: 300px 1fr; gap: 56px; } .book-phone { position: sticky; top: 92px; } }
+  .book-phone .phone { width: min(280px, 68vw); margin: 0 auto; }
+  .volumes { display: grid; gap: 12px; min-width: 0; }
+  details { background: var(--surface); border-radius: 20px; box-shadow: 0 0 0 1px var(--hair); }
+  summary { cursor: pointer; list-style: none; border-radius: 20px; }
+  summary::-webkit-details-marker { display: none; }
+  .volume summary { display: grid; grid-template-columns: 48px 1fr 22px; column-gap: 14px; align-items: center; padding: 16px 18px; }
+  .volume .num { grid-row: 1 / span 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--c-soft); color: var(--c); font: 700 22px var(--round); }
+  .volume h3 { grid-column: 2; align-self: end; font-size: 18.5px; line-height: 1.3; }
+  .volume .vk { display: block; font-size: 12.5px; color: var(--c); letter-spacing: .03em; }
+  .volume .meta { grid-column: 2; grid-row: 2; align-self: start; margin-top: 3px; font-size: 13.5px; color: var(--ink2); line-height: 1.5; }
+  .volume .meta span { white-space: nowrap; }
+  .volume .chev { grid-column: 3; grid-row: 1 / span 2; }
+  .chev { width: 22px; height: 22px; color: var(--ink3); transition: transform .2s; }
+  details[open] > summary .chev { transform: rotate(180deg); }
+  .volume .parts { padding: 0 18px 8px; }
+  .part { border-top: 1px solid var(--hair); padding: 16px 0 10px; }
+  .part h4 { margin: 0; font: 700 15.5px/1.4 var(--round); }
+  .part h4 span { color: var(--c); margin-right: 8px; }
+  .part > p { margin: 4px 0 0; font-size: 14px; color: var(--ink2); line-height: 1.6; }
+  .part ol { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14.5px; }
+  .part li { display: grid; grid-template-columns: 2.4em 1fr auto; gap: 8px; align-items: baseline; padding: 6px 0; line-height: 1.5; }
+  .part li + li { border-top: 1px dashed var(--hair); }
+  .part .n { font: 600 13px var(--mono); color: var(--c); font-variant-numeric: tabular-nums; }
+  .part .m { font-size: 12.5px; color: var(--ink3); white-space: nowrap; }
+  .matter { margin: 4px 0 0; font-size: 14.5px; color: var(--ink2); padding: 0 4px; }
+
+  /* 双语、复习、隐私 */
+  .pair { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  .peek { background: var(--surface); border-radius: 26px; box-shadow: 0 0 0 1px var(--hair); overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+  .peek .window { height: 360px; overflow: hidden; padding: 30px 0 0; background: linear-gradient(160deg, color-mix(in srgb, var(--g1) 12%, transparent), color-mix(in srgb, var(--g3) 12%, transparent)); }
+  .peek .phone { width: min(270px, 70%); margin: 0 auto; }
+  .peek .text { padding: 24px 26px 26px; border-top: 1px solid var(--hair); }
+  .peek p { margin: 10px 0 0; color: var(--ink2); font-size: 15.5px; }
+  .privacy { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+  .privacy li { background: var(--surface); border-radius: 18px; padding: 18px 18px 16px; box-shadow: 0 0 0 1px var(--hair); }
+  .privacy svg { width: 24px; height: 24px; color: var(--ok); }
+  .privacy b { display: block; margin-top: 8px; font-family: var(--round); font-size: 16.5px; }
+  .privacy span { display: block; margin-top: 4px; color: var(--ink2); font-size: 14px; line-height: 1.6; }
+
+  /* 问答 */
+  .faq .list { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
+  .faq summary { display: grid; grid-template-columns: 1fr 22px; gap: 14px; align-items: center; font-weight: 600; padding: 16px 22px; }
+  .faq details p { margin: 0; padding: 0 22px 18px; color: var(--ink2); font-size: 15.5px; }
+  .more-help { text-align: center; margin: 22px 0 0; font-size: 15px; color: var(--ink2); }
+
+  /* 收尾 */
+  .closing { padding: 104px 0 0; text-align: center; }
+  .closing img.icon { width: 96px; height: 96px; border-radius: 22.37%; margin: 0 auto 22px; box-shadow: 0 18px 32px -18px rgba(61, 78, 245, .75); }
+  .closing p { color: var(--ink2); margin: 14px auto 0; max-width: 34em; }
+  .closing .cta { justify-content: center; }
+  footer { margin-top: 104px; padding: 28px 0 44px; border-top: 1px solid var(--hair); font-size: 13.5px; color: var(--ink3); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  footer a { color: var(--ink2); }
+  footer p { margin: 0; max-width: 46em; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="bar" id="bar">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../icon-192.png" alt="" width="30" height="30"><span>Bits to Qubits</span></a>
+    <nav aria-label="Page"><a href="#method">How it reads</a><a href="#labs">Labs</a><a href="#book">The book</a><a href="#more">Languages &amp; review</a><a href="#faq">FAQ</a><a href="https://teancum.me/csbook-support/">Support</a></nav>
+    <a class="lang" href="../" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a>
+    <span class="btn btn-primary soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><span>Coming soon</span></span>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <img class="app-icon" src="../icon-192.png" width="84" height="84" alt="Bits to Qubits app icon">
+        <p class="eyebrow"><span>iPhone · iPad · Mac</span><span>English &amp; Chinese</span><span>Works offline</span></p>
+        <h1>Bits to Qubits</h1>
+        <p class="book-title" lang="en">The Complete Book of Computer Science</p>
+        <p class="promise">A 187-chapter tour of computer science, one short section at a time.</p>
+        <p class="lead">From how a transistor remembers one bit all the way to quantum computing. Every chapter opens with a one-page overview, then you read it section by section, and where the text reaches something you can try, the matching lab is right there.</p>
+        <div class="cta">
+          <span class="btn btn-primary soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><span>Coming soon to the App Store</span></span>
+          <a class="btn btn-ghost" href="#demo">Try a lab on this page</a>
+        </div>
+        <p class="fine"><b>Free to download</b> · no in-app purchases · no ads · no account · a public beta on TestFlight opens soon</p>
+        <p class="platform">iPhone · iPad · Mac, on iOS, iPadOS or macOS 26 or later</p>
+      </div>
+      <div class="hero-visual"><figure class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="../img/en/11-dark-today.webp" type="image/webp"><img src="../img/en/01-today.webp" width="600" height="1304" alt="Today: continue reading, cards due and a five-minute skim" fetchpriority="high" decoding="async"></picture></figure><figure class="phone"><img src="../img/en/06-lab-twos-complement.webp" width="600" height="1304" alt="The two’s complement lab: predict first, then flip eight bits" fetchpriority="high" decoding="async"></figure></div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="The book in numbers">
+    <div class="wrap"><ul>
+      <li><b>8</b><span>volumes</span></li>
+      <li><b>187</b><span>chapters</span></li>
+      <li><b>195</b><span>hands-on labs</span></li>
+      <li><b>671</b><span>figures</span></li>
+      <li><b>1,847</b><span>review cards</span></li>
+      <li><b>434</b><span>glossary terms</span></li>
+    </ul></div>
+  </section>
+
+  <section class="block" id="method">
+    <div class="wrap">
+      <div class="split">
+        <div class="copy">
+          <p class="kicker">How it reads</p>
+          <h2>A thick book made light</h2>
+          <p>Put 187 chapters in one pile and anyone would rather start tomorrow. So the app never puts the whole book in front of you. You get one short section at a time, usually a few minutes of reading. Stop anywhere, and next time you pick up exactly where you left off.</p>
+          <p class="callout"><b>ADHD-friendly.</b> The writing and the app are both designed for readers whose attention is easily pulled away: short paragraphs, small steps, conclusions up front, and an easy way back in when your mind wanders. This is a reading design, not a medical tool.</p>
+        </div>
+        <div class="duo"><figure class="phone"><img src="../img/en/03-overview.webp" width="600" height="1304" alt="Chapter 1 overview: the question and the short answer" loading="lazy" decoding="async"></figure><figure class="phone"><img src="../img/en/04-section.webp" width="600" height="1304" alt="A section page: 1.4, opening with its conclusion" loading="lazy" decoding="async"></figure></div>
+      </div>
+      <ul class="cards">
+      <li style="--c: var(--v5); --c-soft: var(--v5s)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/></svg></span><h3>One section at a time</h3><p>Each chapter starts with a one-page overview: the question it answers, the short answer, and one line per section. Then it’s one section per page. Tap when you finish, and the progress bar moves one step.</p></li>
+      <li style="--c: var(--v1); --c-soft: var(--v1s)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5.5 13.5H11L10 21l8-11h-5.5L13 3z"/></svg></span><h3>Conclusion first</h3><p>The first line of every section is its conclusion. Short on time? Read only the conclusions and you still get the skeleton of the chapter. Come back for the examples and derivations when you can.</p></li>
+      <li style="--c: var(--v2); --c-soft: var(--v2s)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6M12 16.6v.1"/></svg></span><h3>Checkpoints</h3><p>At a checkpoint, think it over first, then reveal the answer. The ones you miss go straight into your review cards.</p></li>
+      <li style="--c: var(--v7); --c-soft: var(--v7s)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3"/></svg></span><h3>Focus sprint</h3><p>Set a timer for 5, 10, 15 or 25 minutes and do just one thing. When time is up you can stop. No need to push through.</p></li>
+      <li style="--c: var(--v3); --c-soft: var(--v3s)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/></svg></span><h3>Focus mode</h3><p>Keeps the paragraph in the middle of the screen sharp and dims the rest, so your eyes always know where you are.</p></li>
+      <li style="--c: var(--v6); --c-soft: var(--v6s)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></span><h3>Read aloud</h3><p>Let the app read to you paragraph by paragraph. Change the speed, pause, or skip to the previous or next paragraph.</p></li>
+      </ul>
+      <p class="aside">Adjust the text size, line spacing and typeface, in light or dark appearance. Your daily goal can be tiny: one section counts.</p>
+    </div>
+  </section>
+
+  <section class="block tint" id="labs">
+    <div class="wrap">
+      <div class="split flip">
+        <div class="copy">
+          <p class="kicker">Labs</p>
+          <h2>195 hands-on labs. Don’t just read it, try it</h2>
+          <p>Each lab takes a few minutes and follows the same rhythm. When the text reaches the idea, the lab is one tap away. You can also browse the Labs tab by area, or let the app surprise you.</p>
+          <ol class="steps">
+            <li><div><b>Predict</b><span>Place your bet first: one multiple-choice question, revealed only after you choose.</span></div></li>
+            <li><div><b>Try</b><span>Drag and tap, and watch the picture respond.</span></div></li>
+            <li><div><b>Task</b><span>A few concrete goals that tick themselves off when you reach them.</span></div></li>
+            <li><div><b>Why</b><span>A few short paragraphs that tie what you just saw to the book’s conclusion.</span></div></li>
+          </ol>
+        </div>
+        <div class="solo"><figure class="phone"><img src="../img/en/05-labs.webp" width="600" height="1304" alt="The Labs tab: labs grouped by area" loading="lazy" decoding="async"></figure></div>
+      </div>
+
+    <div class="demo" id="demo">
+      <p class="kicker">Try one right here</p>
+      <h3>Eight bits, two ways to read them</h3>
+      <p>Flip the bits below with a tap, or move with Tab and the arrow keys and press Space. The same pattern of 0s and 1s is one number read as unsigned and can be another read as two’s complement. The only difference is whether the top bit weighs 128 or −128.</p>
+      <div class="bits" id="bits" data-value="200" role="group" aria-label="An 8-bit register, highest bit first">
+        <div class="bit"><button type="button" data-bit="7" aria-pressed="true" aria-label="Weight 128, or −128 as two’s complement">1</button><span class="w" aria-hidden="true">128<i>−128</i></span></div><div class="bit"><button type="button" data-bit="6" aria-pressed="true" aria-label="Weight 64">1</button><span class="w" aria-hidden="true">64</span></div><div class="bit"><button type="button" data-bit="5" aria-pressed="false" aria-label="Weight 32">0</button><span class="w" aria-hidden="true">32</span></div><div class="bit"><button type="button" data-bit="4" aria-pressed="false" aria-label="Weight 16">0</button><span class="w" aria-hidden="true">16</span></div><div class="bit"><button type="button" data-bit="3" aria-pressed="true" aria-label="Weight 8">1</button><span class="w" aria-hidden="true">8</span></div><div class="bit"><button type="button" data-bit="2" aria-pressed="false" aria-label="Weight 4">0</button><span class="w" aria-hidden="true">4</span></div><div class="bit"><button type="button" data-bit="1" aria-pressed="false" aria-label="Weight 2">0</button><span class="w" aria-hidden="true">2</span></div><div class="bit"><button type="button" data-bit="0" aria-pressed="false" aria-label="Weight 1">0</button><span class="w" aria-hidden="true">1</span></div>
+      </div>
+      <div class="ops">
+        <button type="button" data-op="dec" aria-label="Subtract one">− 1</button>
+        <button type="button" data-op="inc" aria-label="Add one">+ 1</button>
+        <button type="button" data-op="neg">Negate</button>
+      </div>
+      <dl class="readouts" aria-live="polite">
+        <div><dt>Unsigned</dt><dd id="r-u">200</dd></div>
+        <div><dt>Two’s complement (signed)</dt><dd id="r-s" class="neg">−56</dd></div>
+        <div><dt>Hex</dt><dd id="r-h">0xC8</dd></div>
+        <div><dt>ASCII character</dt><dd id="r-a">—</dd><small id="r-an">outside ASCII (0–127)</small></div>
+      </dl>
+      <p class="sums"><span id="r-su">Unsigned: 128 + 64 + 8 = 200</span><span id="r-ss">Two’s complement: −128 + 64 + 8 = −56</span></p>
+      <p class="say" id="r-say" role="status"></p>
+      <p class="more">This is a cut-down version of the app’s “Two’s Complement” lab, which adds a number wheel and four small tasks, including pushing 127 over the edge yourself.</p>
+      <noscript><p class="more">This demo needs JavaScript; the readouts above are for 1100 1000.</p></noscript>
+    </div>
+    <script>
+  (function () {
+    var box = document.getElementById('bits');
+    if (!box) return;
+    var T = {"unsigned": "Unsigned: ", "signed": "Two’s complement: ", "space": "space", "control": "control character, not printable", "beyond": "outside ASCII (0–127)", "over": "Overflow: 127 + 1 wraps around to −128.", "under": "Overflow: −128 − 1 wraps around to 127.", "lonely": "−128 has no positive partner: negate it and you get −128 again."};
+    var W = [128, 64, 32, 16, 8, 4, 2, 1];
+    var btns = Array.prototype.slice.call(box.querySelectorAll('button[data-bit]'));
+    var v = parseInt(box.getAttribute('data-value'), 10) & 255;
+    var $ = function (id) { return document.getElementById(id); };
+    function num(n) { return (n < 0 ? '\u2212' : '') + Math.abs(n); }
+    function model(v) {
+      var parts = [];
+      for (var i = 0; i < 8; i++) if (v & W[i]) parts.push(W[i]);
+      return { unsigned: v, signed: v > 127 ? v - 256 : v, hex: '0x' + (v < 16 ? '0' : '') + v.toString(16).toUpperCase(),
+               parts: parts, ch: v >= 33 && v <= 126 ? String.fromCharCode(v) : null };
+    }
+    function sum(parts, total, signed) {
+      if (!parts.length) return '0';
+      var s = parts.map(function (w, i) { return (i ? ' + ' : '') + (signed && w === 128 ? '\u2212128' : w); }).join('');
+      return parts.length > 1 ? s + ' = ' + num(total) : s;
+    }
+    function render(say) {
+      var m = model(v);
+      btns.forEach(function (b, i) {
+        var on = (v & W[i]) !== 0;
+        b.textContent = on ? '1' : '0';
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      $('r-u').textContent = m.unsigned;
+      $('r-s').textContent = num(m.signed);
+      $('r-s').className = m.signed < 0 ? 'neg' : '';
+      $('r-h').textContent = m.hex;
+      $('r-a').textContent = m.ch !== null ? m.ch : (v === 32 ? '\u2423' : '\u2014');
+      $('r-an').textContent = m.ch !== null ? 'ASCII ' + v : (v === 32 ? T.space : (v > 127 ? T.beyond : T.control));
+      $('r-su').textContent = T.unsigned + sum(m.parts, m.unsigned, false);
+      $('r-ss').textContent = T.signed + sum(m.parts, m.signed, true);
+      $('r-say').textContent = say || '';
+    }
+    btns.forEach(function (b, i) {
+      b.addEventListener('click', function () { v ^= W[i]; render(''); });
+      b.addEventListener('keydown', function (e) {
+        var k = e.key, j = -1;
+        if (k === 'ArrowLeft') j = i - 1;
+        else if (k === 'ArrowRight') j = i + 1;
+        else if (k === 'Home') j = 0;
+        else if (k === 'End') j = 7;
+        else if (k === '0' || k === '1') { if (((v & W[i]) ? '1' : '0') !== k) { v ^= W[i]; render(''); } j = i + 1; }
+        else return;
+        e.preventDefault();
+        if (j >= 0 && j < 8) btns[j].focus();
+      });
+    });
+    var ops = {
+      inc: function () { var was = v; v = (v + 1) & 255; return was === 127 ? T.over : ''; },
+      dec: function () { var was = v; v = (v + 255) & 255; return was === 128 ? T.under : ''; },
+      neg: function () { var was = v; v = (256 - v) & 255; return was === 128 ? T.lonely : ''; }
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-op]'), function (b) {
+      b.addEventListener('click', function () { render(ops[b.getAttribute('data-op')]()); });
+    });
+    window.__bitsModel = model;
+    render('');
+  })();
+</script>
+
+    <h3 class="sub">Three to look at</h3>
+    <div class="trio">
+      <figure class="shot"><figure class="phone"><img src="../img/en/07-lab-cache.webp" width="600" height="1304" alt="The cache lab: walking an 8 × 8 array by columns" loading="lazy" decoding="async"></figure><figcaption><b>Caches: Same Array, Fast by Rows, Slow by Columns</b><span>Tap memory cells to see an address split into tag, index and offset, then walk one array by rows and by columns and watch the misses differ fourfold.</span></figcaption></figure>
+      <figure class="shot"><figure class="phone"><img src="../img/en/08-lab-hashing.webp" width="600" height="1304" alt="The consistent hashing lab: one machine joins, 8.1% of keys move" loading="lazy" decoding="async"></figure><figcaption><b>Consistent Hashing: How Much Moves When a Machine Joins</b><span>Fifty thousand keys on ten machines. Add and remove machines on the ring and count the keys that move; turn on virtual nodes and watch the load even out; then switch to hash mod N and see it move nearly everything.</span></figcaption></figure>
+      <figure class="shot"><figure class="phone"><img src="../img/en/12-dark-lab-ray-trace.webp" width="600" height="1304" alt="The ray tracing lab in dark appearance" loading="lazy" decoding="async"></figure><figcaption><b>Ray Tracing: Follow a Single Ray</b><span>Shoot a ray from the eye through one pixel to the nearest object, then ask whether the light is visible and what the mirror shows. Shadows and reflections both come from asking.</span></figcaption></figure>
+    </div>
+    <h3 class="sub">195 labs in 11 areas</h3>
+    <p class="sub-note">From a single bit to processors, algorithms, operating systems, networks, databases and security, and on to graphics, machine learning and quantum computing.</p>
+    <ul class="groups">
+      <li style="--c: var(--v1); --c-soft: var(--v1s)"><span class="name">Bits &amp; Information<i aria-label="10 labs">10</i></span><p>Two’s Complement, The Huffman Tree, Hamming Code and more</p></li>
+      <li style="--c: var(--v1); --c-soft: var(--v1s)"><span class="name">Circuits &amp; Processors<i aria-label="20 labs">20</i></span><p>Logic Gates, Pipelines, Caches and more</p></li>
+      <li style="--c: var(--v2); --c-soft: var(--v2s)"><span class="name">Programming &amp; Data Structures<i aria-label="23 labs">23</i></span><p>Tower of Hanoi, Binary Search Tree, Bloom Filter and more</p></li>
+      <li style="--c: var(--v3); --c-soft: var(--v3s)"><span class="name">Discrete Math &amp; Probability<i aria-label="11 labs">11</i></span><p>The Three-Door Problem, The Birthday Problem, Euclid’s Algorithm and more</p></li>
+      <li style="--c: var(--v3); --c-soft: var(--v3s)"><span class="name">Algorithms<i aria-label="22 labs">22</i></span><p>Sorting Race, BFS vs DFS, 0-1 Knapsack and more</p></li>
+      <li style="--c: var(--v4); --c-soft: var(--v4s)"><span class="name">Theory &amp; Languages<i aria-label="21 labs">21</i></span><p>The Turing Machine, The Halting Problem, Type Inference and more</p></li>
+      <li style="--c: var(--v5); --c-soft: var(--v5s)"><span class="name">Operating Systems &amp; Storage<i aria-label="12 labs">12</i></span><p>CPU Scheduling, Dining Philosophers, Consistent Hashing and more</p></li>
+      <li style="--c: var(--v5); --c-soft: var(--v5s)"><span class="name">Networks<i aria-label="10 labs">10</i></span><p>Sliding Window, DNS Resolution, The TLS Handshake and more</p></li>
+      <li style="--c: var(--v6); --c-soft: var(--v6s)"><span class="name">Databases &amp; Distributed Systems<i aria-label="21 labs">21</i></span><p>SQL’s Order of Evaluation, The LSM Tree, Raft and more</p></li>
+      <li style="--c: var(--v7); --c-soft: var(--v7s)"><span class="name">Engineering &amp; Security<i aria-label="21 labs">21</i></span><p>Flame Graphs, Toy RSA, The Avalanche Effect and more</p></li>
+      <li style="--c: var(--v8); --c-soft: var(--v8s)"><span class="name">Graphics, AI &amp; Frontiers<i aria-label="24 labs">24</i></span><p>Ray Tracing, Gradient Descent, The Qubit and more</p></li>
+    </ul>
+    </div>
+  </section>
+
+  <section class="block" id="book">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">The book</p>
+        <h2>Eight volumes, 187 chapters</h2>
+        <p>Written from the bottom up, in 25 parts and 1,773 sections: about 55 hours of reading in all. Every chapter stands on its own, so start with whichever question you’re curious about. Open any volume to see its chapters.</p>
+      </div>
+      <div class="book-layout">
+        <div class="book-phone"><figure class="phone"><img src="../img/en/02-book.webp" width="600" height="1304" alt="The Book tab: eight volumes with progress" loading="lazy" decoding="async"></figure></div>
+        <div class="volumes">
+        <details class="volume" style="--c: var(--v1); --c-soft: var(--v1s)">
+          <summary>
+            <span class="num" aria-hidden="true">1</span>
+            <h3><span class="vk">Volume 1</span>Machines and Information</h3>
+            <span class="meta"><span>Chapters 1–21</span> · <span>21 chapters</span> · <span>3 parts</span> · <span>about 8 hours</span></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="parts">
+          <div class="part">
+            <h4><span>Part 1</span>Bits and Information</h4>
+            <p>Start from one bit: how integers, characters and floats are encoded, how much information there is, how to compress it, and how to detect and correct errors.</p>
+            <ol><li><span class="n">1</span><span>Data Representation: Integers, Two’s Complement and Character Encoding</span><span class="m">20 min</span></li><li><span class="n">2</span><span>Floating-Point Numbers and Numerical Error</span><span class="m">18 min</span></li><li><span class="n">3</span><span>Information Theory: Entropy, Mutual Information and Channel Capacity</span><span class="m">16 min</span></li><li><span class="n">4</span><span>Data Compression: From Huffman to LZ and Transform Coding</span><span class="m">19 min</span></li><li><span class="n">5</span><span>Error-Detecting and Error-Correcting Codes</span><span class="m">29 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 2</span>Digital Logic</h4>
+            <p>From transistors to circuits that compute and remember, and on to how engineers design chips today with hardware description languages.</p>
+            <ol><li><span class="n">6</span><span>Boolean Algebra, Transistors and Logic Gates</span><span class="m">23 min</span></li><li><span class="n">7</span><span>Combinational Circuits: Adders, Multiplexers and the ALU</span><span class="m">21 min</span></li><li><span class="n">8</span><span>Sequential Circuits: Latches, Flip-Flops and Finite-State Machines</span><span class="m">21 min</span></li><li><span class="n">9</span><span>Hardware Description Languages and the Digital Design Flow</span><span class="m">22 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 3</span>Computer Organization and Architecture</h4>
+            <p>The instruction set is the contract between software and hardware; datapaths, pipelines, caches and many cores decide how fast that contract runs.</p>
+            <ol><li><span class="n">10</span><span>Instruction Set Architecture: RISC-V and x86</span><span class="m">31 min</span></li><li><span class="n">11</span><span>Assembly Language and Calling Conventions</span><span class="m">28 min</span></li><li><span class="n">12</span><span>The Datapath and the Control Unit</span><span class="m">21 min</span></li><li><span class="n">13</span><span>Pipelining and Hazards</span><span class="m">21 min</span></li><li><span class="n">14</span><span>Instruction-Level Parallelism: Superscalar, Out-of-Order and Branch Prediction</span><span class="m">26 min</span></li><li><span class="n">15</span><span>Caches: Crossing the Memory Wall with Locality</span><span class="m">36 min</span></li><li><span class="n">16</span><span>Main Memory, DRAM and Non-Volatile Storage</span><span class="m">23 min</span></li><li><span class="n">17</span><span>I/O, Buses and Interrupts</span><span class="m">20 min</span></li><li><span class="n">18</span><span>Multicore, Cache Coherence and Memory Models</span><span class="m">25 min</span></li><li><span class="n">19</span><span>GPUs, SIMD and Domain-Specific Accelerators</span><span class="m">23 min</span></li><li><span class="n">20</span><span>Embedded Systems and Microcontrollers</span><span class="m">26 min</span></li><li><span class="n">21</span><span>Real-Time Systems and the Internet of Things</span><span class="m">35 min</span></li></ol>
+          </div>
+          </div>
+        </details>
+        <details class="volume" style="--c: var(--v2); --c-soft: var(--v2s)">
+          <summary>
+            <span class="num" aria-hidden="true">2</span>
+            <h3><span class="vk">Volume 2</span>Programming and Data Structures</h3>
+            <span class="meta"><span>Chapters 22–42</span> · <span>21 chapters</span> · <span>2 parts</span> · <span>about 9 hours</span></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="parts">
+          <div class="part">
+            <h4><span>Part 4</span>Programming Fundamentals</h4>
+            <p>From a first program to code that is correct, testable and debuggable: values and types, functions and recursion, memory, paradigms and tools.</p>
+            <ol><li><span class="n">22</span><span>Computational Thinking and Your First Program</span><span class="m">25 min</span></li><li><span class="n">23</span><span>Values, Types, Expressions and Control Flow</span><span class="m">26 min</span></li><li><span class="n">24</span><span>Functions, Scope and Modules</span><span class="m">27 min</span></li><li><span class="n">25</span><span>Recursion and Recursive Thinking</span><span class="m">25 min</span></li><li><span class="n">26</span><span>The Memory Model: Stack, Heap and Pointers</span><span class="m">28 min</span></li><li><span class="n">27</span><span>The C Language and Systems Programming</span><span class="m">27 min</span></li><li><span class="n">28</span><span>Memory Safety and Ownership: Rust</span><span class="m">27 min</span></li><li><span class="n">29</span><span>Object-Oriented Programming</span><span class="m">26 min</span></li><li><span class="n">30</span><span>Functional Programming</span><span class="m">25 min</span></li><li><span class="n">31</span><span>Error Handling and Defensive Programming</span><span class="m">27 min</span></li><li><span class="n">32</span><span>Unit Testing and Test-Driven Development</span><span class="m">26 min</span></li><li><span class="n">33</span><span>Developer Tools: The Shell, Git, Debuggers and Build Systems</span><span class="m">28 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 5</span>Data Structures</h4>
+            <p>Data structures turn how you store data into how fast you can query and update it: linear structures, hashing, trees, heaps, graphs and advanced structures.</p>
+            <ol><li><span class="n">34</span><span>Arrays, Dynamic Arrays and Linked Lists</span><span class="m">25 min</span></li><li><span class="n">35</span><span>Stacks, Queues and Deques</span><span class="m">22 min</span></li><li><span class="n">36</span><span>Hash Tables</span><span class="m">21 min</span></li><li><span class="n">37</span><span>Trees and Binary Search Trees</span><span class="m">23 min</span></li><li><span class="n">38</span><span>Balanced Search Trees: AVL, Red-Black and B-Trees</span><span class="m">28 min</span></li><li><span class="n">39</span><span>Heaps and Priority Queues</span><span class="m">20 min</span></li><li><span class="n">40</span><span>Graph Representations and Traversal</span><span class="m">24 min</span></li><li><span class="n">41</span><span>Union-Find, Tries, Segment Trees and Skip Lists</span><span class="m">28 min</span></li><li><span class="n">42</span><span>Probabilistic Data Structures: Bloom Filters and Sketches</span><span class="m">22 min</span></li></ol>
+          </div>
+          </div>
+        </details>
+        <details class="volume" style="--c: var(--v3); --c-soft: var(--v3s)">
+          <summary>
+            <span class="num" aria-hidden="true">3</span>
+            <h3><span class="vk">Volume 3</span>Mathematics and Algorithms</h3>
+            <span class="meta"><span>Chapters 43–69</span> · <span>27 chapters</span> · <span>2 parts</span> · <span>about 7 hours</span></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="parts">
+          <div class="part">
+            <h4><span>Part 6</span>Mathematics for Computer Science</h4>
+            <p>Proof, counting, probability, number theory, graph theory and linear algebra are the common language of computer science.</p>
+            <ol><li><span class="n">43</span><span>Propositional and Predicate Logic</span><span class="m">16 min</span></li><li><span class="n">44</span><span>Proof Techniques and Mathematical Induction</span><span class="m">16 min</span></li><li><span class="n">45</span><span>Sets, Relations and Functions</span><span class="m">15 min</span></li><li><span class="n">46</span><span>Counting and Combinatorics</span><span class="m">14 min</span></li><li><span class="n">47</span><span>Discrete Probability</span><span class="m">14 min</span></li><li><span class="n">48</span><span>Statistical Inference and Experimental Design</span><span class="m">15 min</span></li><li><span class="n">49</span><span>Number Theory and Modular Arithmetic</span><span class="m">17 min</span></li><li><span class="n">50</span><span>Graph Theory</span><span class="m">15 min</span></li><li><span class="n">51</span><span>Linear Algebra for Computer Science</span><span class="m">16 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 7</span>Algorithms</h4>
+            <p>How to analyse an algorithm and how to design one: from sorting and divide-and-conquer to dynamic programming, network flow, randomization, approximation, online and parallel algorithms.</p>
+            <ol><li><span class="n">52</span><span>Algorithm Analysis and Asymptotic Notation</span><span class="m">14 min</span></li><li><span class="n">53</span><span>Recurrences and the Master Theorem</span><span class="m">14 min</span></li><li><span class="n">54</span><span>Sorting</span><span class="m">16 min</span></li><li><span class="n">55</span><span>Searching, Selection and Binary Search</span><span class="m">16 min</span></li><li><span class="n">56</span><span>Divide and Conquer</span><span class="m">13 min</span></li><li><span class="n">57</span><span>Greedy Algorithms</span><span class="m">15 min</span></li><li><span class="n">58</span><span>Dynamic Programming</span><span class="m">16 min</span></li><li><span class="n">59</span><span>Graph Search, Topological Sort and Connectivity</span><span class="m">17 min</span></li><li><span class="n">60</span><span>Shortest Paths</span><span class="m">15 min</span></li><li><span class="n">61</span><span>Minimum Spanning Trees</span><span class="m">14 min</span></li><li><span class="n">62</span><span>Network Flow and Bipartite Matching</span><span class="m">14 min</span></li><li><span class="n">63</span><span>String Algorithms</span><span class="m">15 min</span></li><li><span class="n">64</span><span>Randomized Algorithms</span><span class="m">16 min</span></li><li><span class="n">65</span><span>Amortized Analysis</span><span class="m">13 min</span></li><li><span class="n">66</span><span>Computational Geometry</span><span class="m">14 min</span></li><li><span class="n">67</span><span>Approximation Algorithms and Heuristic Search</span><span class="m">16 min</span></li><li><span class="n">68</span><span>Online and Streaming Algorithms</span><span class="m">14 min</span></li><li><span class="n">69</span><span>Parallel Algorithms</span><span class="m">13 min</span></li></ol>
+          </div>
+          </div>
+        </details>
+        <details class="volume" style="--c: var(--v4); --c-soft: var(--v4s)">
+          <summary>
+            <span class="num" aria-hidden="true">4</span>
+            <h3><span class="vk">Volume 4</span>Theory, Languages and Verification</h3>
+            <span class="meta"><span>Chapters 70–98</span> · <span>29 chapters</span> · <span>4 parts</span> · <span>about 7 hours</span></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="parts">
+          <div class="part">
+            <h4><span>Part 8</span>Theory of Computation</h4>
+            <p>What can be computed and at what cost in time and space: automata, grammars, Turing machines, undecidability and complexity classes.</p>
+            <ol><li><span class="n">70</span><span>Finite Automata and Regular Languages</span><span class="m">15 min</span></li><li><span class="n">71</span><span>Context-Free Grammars and Pushdown Automata</span><span class="m">13 min</span></li><li><span class="n">72</span><span>Turing Machines and the Church–Turing Thesis</span><span class="m">14 min</span></li><li><span class="n">73</span><span>Computability and Undecidability</span><span class="m">13 min</span></li><li><span class="n">74</span><span>Time Complexity: P and NP</span><span class="m">11 min</span></li><li><span class="n">75</span><span>NP-Completeness and Reductions</span><span class="m">13 min</span></li><li><span class="n">76</span><span>Space Complexity and the Polynomial Hierarchy</span><span class="m">12 min</span></li><li><span class="n">77</span><span>Randomness, Interactive Proofs and Hardness of Approximation</span><span class="m">13 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 9</span>Principles of Programming Languages</h4>
+            <p>Languages are tools for thought: syntax, semantics, the lambda calculus, types, polymorphism, closures, concurrency models and metaprogramming.</p>
+            <ol><li><span class="n">78</span><span>Syntax: BNF, Syntax Trees and a First Look at Parsing</span><span class="m">14 min</span></li><li><span class="n">79</span><span>Semantics: Operational, Denotational and Axiomatic</span><span class="m">14 min</span></li><li><span class="n">80</span><span>The Lambda Calculus</span><span class="m">15 min</span></li><li><span class="n">81</span><span>Type Systems and Type Inference</span><span class="m">17 min</span></li><li><span class="n">82</span><span>Polymorphism, Generics and Type Classes</span><span class="m">14 min</span></li><li><span class="n">83</span><span>Scope, Closures and Evaluation Strategies</span><span class="m">13 min</span></li><li><span class="n">84</span><span>Concurrency and Asynchronous Programming Models</span><span class="m">15 min</span></li><li><span class="n">85</span><span>Metaprogramming: Macros, Reflection and Code Generation</span><span class="m">16 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 10</span>Language Implementation</h4>
+            <p>How source becomes a running program: lexing, parsing, semantic analysis, optimization, code generation, plus interpreters, VMs, garbage collection, JITs and linking.</p>
+            <ol><li><span class="n">86</span><span>Lexical Analysis</span><span class="m">15 min</span></li><li><span class="n">87</span><span>Parsing: LL and LR</span><span class="m">16 min</span></li><li><span class="n">88</span><span>Semantic Analysis and Intermediate Representations</span><span class="m">16 min</span></li><li><span class="n">89</span><span>Dataflow Analysis and Program Optimisation</span><span class="m">14 min</span></li><li><span class="n">90</span><span>Code Generation and Register Allocation</span><span class="m">15 min</span></li><li><span class="n">91</span><span>Interpreters and Virtual Machines</span><span class="m">14 min</span></li><li><span class="n">92</span><span>Garbage Collection</span><span class="m">15 min</span></li><li><span class="n">93</span><span>Just-in-Time Compilation</span><span class="m">16 min</span></li><li><span class="n">94</span><span>Linking, Loading and the Runtime</span><span class="m">15 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 11</span>Formal Methods and Verification</h4>
+            <p>How to prove a program correct rather than merely test it: specification, Hoare logic, model checking, SAT/SMT and theorem proving.</p>
+            <ol><li><span class="n">95</span><span>Specification and Hoare Logic</span><span class="m">14 min</span></li><li><span class="n">96</span><span>Model Checking and Temporal Logic</span><span class="m">15 min</span></li><li><span class="n">97</span><span>SAT, SMT and Symbolic Execution</span><span class="m">17 min</span></li><li><span class="n">98</span><span>Interactive Theorem Proving</span><span class="m">15 min</span></li></ol>
+          </div>
+          </div>
+        </details>
+        <details class="volume" style="--c: var(--v5); --c-soft: var(--v5s)">
+          <summary>
+            <span class="num" aria-hidden="true">5</span>
+            <h3><span class="vk">Volume 5</span>Operating Systems, Storage and Networks</h3>
+            <span class="meta"><span>Chapters 99–123</span> · <span>25 chapters</span> · <span>3 parts</span> · <span>about 7 hours</span></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="parts">
+          <div class="part">
+            <h4><span>Part 12</span>Operating Systems</h4>
+            <p>The operating system turns one machine into many virtual ones: processes, scheduling, synchronization, virtual memory, file systems, drivers, the kernel and virtualization.</p>
+            <ol><li><span class="n">99</span><span>Operating System Overview and System Calls</span><span class="m">17 min</span></li><li><span class="n">100</span><span>Processes and Threads</span><span class="m">16 min</span></li><li><span class="n">101</span><span>CPU Scheduling</span><span class="m">15 min</span></li><li><span class="n">102</span><span>Synchronization: Locks, Semaphores and Condition Variables</span><span class="m">14 min</span></li><li><span class="n">103</span><span>Deadlock and Concurrency Bugs</span><span class="m">16 min</span></li><li><span class="n">104</span><span>Virtual Memory and Paging</span><span class="m">16 min</span></li><li><span class="n">105</span><span>File Systems</span><span class="m">15 min</span></li><li><span class="n">106</span><span>The I/O Subsystem and Device Drivers</span><span class="m">16 min</span></li><li><span class="n">107</span><span>Inside the Linux Kernel</span><span class="m">15 min</span></li><li><span class="n">108</span><span>Virtualization and Containers</span><span class="m">17 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 13</span>Storage Systems</h4>
+            <p>Data must outlive programs: disks and SSDs, RAID, crash consistency, log-structured storage and distributed storage.</p>
+            <ol><li><span class="n">109</span><span>Storage Devices and RAID</span><span class="m">17 min</span></li><li><span class="n">110</span><span>Crash Consistency and Log-Structured Storage</span><span class="m">19 min</span></li><li><span class="n">111</span><span>Distributed Storage and Object Storage</span><span class="m">17 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 14</span>Computer Networks</h4>
+            <p>From signals on a wire to the global internet: layering, links, switching, IP routing, TCP, congestion control, application protocols, wireless, data centres and network security.</p>
+            <ol><li><span class="n">112</span><span>Network Overview and the Layered Model</span><span class="m">13 min</span></li><li><span class="n">113</span><span>The Physical and Data Link Layers</span><span class="m">16 min</span></li><li><span class="n">114</span><span>LANs, Ethernet and Switching</span><span class="m">15 min</span></li><li><span class="n">115</span><span>The Network Layer: IP, Addressing and Forwarding</span><span class="m">16 min</span></li><li><span class="n">116</span><span>Routing Algorithms and BGP</span><span class="m">17 min</span></li><li><span class="n">117</span><span>The Transport Layer: UDP and TCP</span><span class="m">16 min</span></li><li><span class="n">118</span><span>Congestion Control</span><span class="m">14 min</span></li><li><span class="n">119</span><span>The Application Layer: DNS, HTTP and the Web</span><span class="m">16 min</span></li><li><span class="n">120</span><span>Network Programming: Sockets and Event-Driven Servers</span><span class="m">18 min</span></li><li><span class="n">121</span><span>Wireless and Mobile Networks</span><span class="m">21 min</span></li><li><span class="n">122</span><span>Data-Center Networks and Software-Defined Networking</span><span class="m">18 min</span></li><li><span class="n">123</span><span>Network Security: TLS, Firewalls and Attack Defence</span><span class="m">22 min</span></li></ol>
+          </div>
+          </div>
+        </details>
+        <details class="volume" style="--c: var(--v6); --c-soft: var(--v6s)">
+          <summary>
+            <span class="num" aria-hidden="true">6</span>
+            <h3><span class="vk">Volume 6</span>Data, Parallel and Distributed Computing</h3>
+            <span class="meta"><span>Chapters 124–142</span> · <span>19 chapters</span> · <span>2 parts</span> · <span>about 5 hours</span></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="parts">
+          <div class="part">
+            <h4><span>Part 15</span>Data Management</h4>
+            <p>A database is a system that answers questions durably, concurrently and reliably: models, SQL, design, indexes, query optimization, transactions, recovery, NoSQL and big data.</p>
+            <ol><li><span class="n">124</span><span>Data Models and Relational Algebra</span><span class="m">19 min</span></li><li><span class="n">125</span><span>SQL</span><span class="m">14 min</span></li><li><span class="n">126</span><span>Database Design: ER Models and Normal Forms</span><span class="m">18 min</span></li><li><span class="n">127</span><span>Storage Engines and Indexes</span><span class="m">23 min</span></li><li><span class="n">128</span><span>Query Processing and Optimization</span><span class="m">17 min</span></li><li><span class="n">129</span><span>Transactions and Concurrency Control</span><span class="m">17 min</span></li><li><span class="n">130</span><span>Recovery and Logging</span><span class="m">13 min</span></li><li><span class="n">131</span><span>NoSQL, NewSQL and Choosing a Data Model</span><span class="m">14 min</span></li><li><span class="n">132</span><span>The Data Science Process and Big Data Systems</span><span class="m">14 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 16</span>Parallel and Distributed Computing</h4>
+            <p>When one machine is not fast, big or reliable enough: parallel programming models, GPUs, distributed time, replication, consensus, distributed transactions, big-data frameworks and the cloud.</p>
+            <ol><li><span class="n">133</span><span>Parallel Computing Fundamentals: Speed-up and Scalability</span><span class="m">13 min</span></li><li><span class="n">134</span><span>Shared-Memory Parallelism: Threads and OpenMP</span><span class="m">16 min</span></li><li><span class="n">135</span><span>Message Passing: MPI</span><span class="m">15 min</span></li><li><span class="n">136</span><span>GPU Programming: CUDA</span><span class="m">14 min</span></li><li><span class="n">137</span><span>Distributed Systems Fundamentals: Time, Clocks and Failure</span><span class="m">15 min</span></li><li><span class="n">138</span><span>Replication and Consistency Models</span><span class="m">16 min</span></li><li><span class="n">139</span><span>Consensus: Paxos and Raft</span><span class="m">15 min</span></li><li><span class="n">140</span><span>Distributed Transactions</span><span class="m">16 min</span></li><li><span class="n">141</span><span>Batch and Stream Processing: MapReduce, Spark and Flink</span><span class="m">16 min</span></li><li><span class="n">142</span><span>Cloud Computing and Scalable Architecture</span><span class="m">16 min</span></li></ol>
+          </div>
+          </div>
+        </details>
+        <details class="volume" style="--c: var(--v7); --c-soft: var(--v7s)">
+          <summary>
+            <span class="num" aria-hidden="true">7</span>
+            <h3><span class="vk">Volume 7</span>Engineering, Platforms and Security</h3>
+            <span class="meta"><span>Chapters 143–163</span> · <span>21 chapters</span> · <span>4 parts</span> · <span>about 5 hours</span></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="parts">
+          <div class="part">
+            <h4><span>Part 17</span>Performance Engineering</h4>
+            <p>Measure before you optimize: profiling tools, code-level optimization and system-level capacity planning.</p>
+            <ol><li><span class="n">143</span><span>Performance Measurement and Profiling</span><span class="m">14 min</span></li><li><span class="n">144</span><span>Code-Level Optimization: Cache-Friendliness, Vectorization and Parallelism</span><span class="m">14 min</span></li><li><span class="n">145</span><span>System Performance, Queueing Theory and Capacity Planning</span><span class="m">11 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 18</span>Software Engineering</h4>
+            <p>Getting many people to build reliable software together over years: process, requirements, design, patterns, testing, delivery and operations.</p>
+            <ol><li><span class="n">146</span><span>Software Process and Requirements Engineering</span><span class="m">13 min</span></li><li><span class="n">147</span><span>Software Design and Architecture</span><span class="m">13 min</span></li><li><span class="n">148</span><span>Design Patterns</span><span class="m">14 min</span></li><li><span class="n">149</span><span>Software Testing</span><span class="m">15 min</span></li><li><span class="n">150</span><span>Continuous Integration, Continuous Delivery and DevOps</span><span class="m">13 min</span></li><li><span class="n">151</span><span>Observability and Site Reliability Engineering</span><span class="m">12 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 19</span>Platform Development</h4>
+            <p>What the same principles look like on different platforms: the web front end, front-end engineering, back ends and APIs, and mobile apps.</p>
+            <ol><li><span class="n">152</span><span>Web Front-End Basics: HTML, CSS, JavaScript and the Browser</span><span class="m">14 min</span></li><li><span class="n">153</span><span>Front-End Frameworks and Front-End Engineering</span><span class="m">14 min</span></li><li><span class="n">154</span><span>Web Back Ends and API Design</span><span class="m">14 min</span></li><li><span class="n">155</span><span>Mobile App Development</span><span class="m">14 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 20</span>Security and Privacy</h4>
+            <p>Security is correctness against an adversary: threat modelling, memory vulnerabilities, web security, cryptography, system security, privacy technology and blockchains.</p>
+            <ol><li><span class="n">156</span><span>Security Principles and Threat Modelling</span><span class="m">13 min</span></li><li><span class="n">157</span><span>Software Vulnerabilities and Memory Safety</span><span class="m">16 min</span></li><li><span class="n">158</span><span>Web Application Security</span><span class="m">13 min</span></li><li><span class="n">159</span><span>Symmetric Ciphers, Hashes and Message Authentication</span><span class="m">14 min</span></li><li><span class="n">160</span><span>Public-Key Cryptography and Security Protocols</span><span class="m">15 min</span></li><li><span class="n">161</span><span>System Security and Access Control</span><span class="m">15 min</span></li><li><span class="n">162</span><span>Privacy and Privacy-Enhancing Technologies</span><span class="m">16 min</span></li><li><span class="n">163</span><span>Blockchains and Distributed Ledgers</span><span class="m">16 min</span></li></ol>
+          </div>
+          </div>
+        </details>
+        <details class="volume" style="--c: var(--v8); --c-soft: var(--v8s)">
+          <summary>
+            <span class="num" aria-hidden="true">8</span>
+            <h3><span class="vk">Volume 8</span>Applications, Interdisciplinary Computing and Society</h3>
+            <span class="meta"><span>Chapters 164–187</span> · <span>24 chapters</span> · <span>5 parts</span> · <span>about 7 hours</span></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="parts">
+          <div class="part">
+            <h4><span>Part 21</span>Graphics, Interaction and Multimedia</h4>
+            <p>Making computers produce pictures, sound and interaction: rendering, animation, HCI, visualization, AR/VR and signal processing.</p>
+            <ol><li><span class="n">164</span><span>Rasterization and the Graphics Pipeline</span><span class="m">13 min</span></li><li><span class="n">165</span><span>Ray Tracing and Physically Based Rendering</span><span class="m">14 min</span></li><li><span class="n">166</span><span>Geometric Modelling and Animation</span><span class="m">16 min</span></li><li><span class="n">167</span><span>Human–Computer Interaction: Principles and Usability Evaluation</span><span class="m">16 min</span></li><li><span class="n">168</span><span>Information Visualization</span><span class="m">13 min</span></li><li><span class="n">169</span><span>Virtual and Augmented Reality</span><span class="m">15 min</span></li><li><span class="n">170</span><span>Signals and Systems: Sampling, Convolution and the Fourier Transform</span><span class="m">13 min</span></li><li><span class="n">171</span><span>Image and Audio Processing</span><span class="m">14 min</span></li><li><span class="n">172</span><span>Video Coding and Streaming</span><span class="m">15 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 22</span>Scientific Computing and Computational Science</h4>
+            <p>Using computers to compute physics and life: numerical linear algebra, differential equations, simulation and bioinformatics.</p>
+            <ol><li><span class="n">173</span><span>Numerical Linear Algebra</span><span class="m">14 min</span></li><li><span class="n">174</span><span>Numerical Methods: Interpolation, Integration and Differential Equations</span><span class="m">14 min</span></li><li><span class="n">175</span><span>Simulation and Monte Carlo Methods</span><span class="m">15 min</span></li><li><span class="n">176</span><span>Bioinformatics and Computational Biology</span><span class="m">17 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 23</span>Intelligent Systems</h4>
+            <p>A computer-science view of AI: search, learning, vision, language and robotics; for depth, cross-references to the AI Encyclopedia.</p>
+            <ol><li><span class="n">177</span><span>Artificial Intelligence: Search, Knowledge and Planning</span><span class="m">18 min</span></li><li><span class="n">178</span><span>Foundations of Machine Learning</span><span class="m">15 min</span></li><li><span class="n">179</span><span>An Overview of Computer Vision</span><span class="m">17 min</span></li><li><span class="n">180</span><span>An Overview of Natural Language Processing</span><span class="m">18 min</span></li><li><span class="n">181</span><span>Robotics: Perception, Planning and Control</span><span class="m">18 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 24</span>Frontiers of Computing</h4>
+            <p>Quantum computing shifts the boundary of what is efficiently computable and brings entirely new engineering problems.</p>
+            <ol><li><span class="n">182</span><span>Quantum Computing Foundations</span><span class="m">19 min</span></li><li><span class="n">183</span><span>Quantum Algorithms and Quantum Error Correction</span><span class="m">19 min</span></li></ol>
+          </div>
+          <div class="part">
+            <h4><span>Part 25</span>Computing and Society</h4>
+            <p>Where computing came from, what it does to people, what rules bind it, and how to act as a practitioner.</p>
+            <ol><li><span class="n">184</span><span>A History of Computing</span><span class="m">21 min</span></li><li><span class="n">185</span><span>Computing Ethics</span><span class="m">20 min</span></li><li><span class="n">186</span><span>Law and Computing: Intellectual Property, Open-Source Licences and Data Regulation</span><span class="m">20 min</span></li><li><span class="n">187</span><span>Professional Practice and the Social Impact of Technology</span><span class="m">18 min</span></li></ol>
+          </div>
+          </div>
+        </details>
+        <p class="matter">Plus a guide, “How to Use This Book”, and four appendices: A Careers and Technical Interviews; B Cheat Sheets; C Chinese-English Glossary; D Study Paths and Further Reading.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block tint" id="more">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Languages · review · privacy</p>
+        <h2>Read it, keep it, and keep it yours</h2>
+      </div>
+      <div class="pair">
+        <article class="peek"><div class="window"><figure class="phone"><img src="../img/en/10-bilingual.webp" width="600" height="1304" alt="A section page with Chinese and English together" loading="lazy" decoding="async"></figure></div><div class="text"><h3>English, Chinese, or both</h3><p>Read the book in English, in Chinese, or with both on the page. In a single language, tap a paragraph to see its translation. The interface follows your system language.</p></div></article>
+        <article class="peek"><div class="window"><figure class="phone"><img src="../img/en/09-review.webp" width="600" height="1304" alt="A review card, flipped: choose Missed it or Got it" loading="lazy" decoding="async"></figure></div><div class="text"><h3>Review cards and a glossary</h3><p>Section conclusions, checkpoints and terms are all cards: 1,847 in total (1,206 conclusions, 207 checkpoints, 434 terms). What you’ve read comes back at intervals of 1, 3, 7, 15 and 30 days. The 434-term glossary is in English and Chinese, searchable, and every term links back to the section that explains it.</p></div></article>
+      </div>
+      <ul class="privacy">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M8.5 16.5a5 5 0 0 1 7 0M5.5 13a9.5 9.5 0 0 1 4-2.4M18.5 13a9.6 9.6 0 0 0-3.6-2.3M2.8 9.6A14 14 0 0 1 7 7M21.2 9.6A14 14 0 0 0 11 6"/><circle cx="12" cy="19.5" r=".6" fill="currentColor"/></svg><b>Works offline</b><span>Everything is inside the app. No connection needed.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0M4 4l16 16"/></svg><b>No account</b><span>Nothing to sign up for. Open it and read.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M4 4l16 16"/></svg><b>No ads</b><span>And no in-app purchases.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg><b>No tracking</b><span>No analytics. The app connects to no server.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 17.5h3M12 7.5v5M9.8 10.6L12 12.8l2.2-2.2"/></svg><b>Your data stays yours</b><span>Progress, bookmarks and notes stay on your device, with a backup you can export.</span></li>
+      </ul>
+      <p class="aside">Also inside: search across chapters, text, terms and labs; bookmarks and notes; and a progress page.</p>
+    </div>
+  </section>
+
+  <section class="block faq" id="faq">
+    <div class="wrap">
+      <div class="section-head"><h2>Questions</h2></div>
+      <div class="list">
+        <details><summary><span>What do I need?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>An iPhone, iPad or Mac running iOS, iPadOS or macOS 26 or later.</p></details>
+        <details><summary><span>When can I get it?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>It isn’t on the App Store yet. A public beta on TestFlight is about to open, and when it does, the button on this page will become the link to join.</p></details>
+        <details><summary><span>I’ve never studied computer science. Can I read it?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Yes. The book is built from the bottom up and assumes no computing background, and the math it needs is taught from scratch. Every chapter stands on its own. If you don’t know where to begin, start with Chapter 1, or play with a few labs first.</p></details>
+        <details><summary><span>What does “ADHD-friendly” mean here?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>It describes the way you read: one short section at a time, conclusions first, short paragraphs, with focus mode, read-aloud and a sprint timer there when you want them, and you can stop anywhere. It is not a medical tool and does not replace professional diagnosis or treatment. Anyone who finds long books hard to stay with can read this way.</p></details>
+        <details><summary><span>Do I need to be online or sign up?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>No to both. Everything is inside the app and works offline. There is no account and there are no ads; the app connects to no server and collects no data. Your progress, bookmarks and notes stay on your device. When you change devices, export a backup in Settings and import it on the new one.</p></details>
+        <details><summary><span>Can I read only in English, or only in Chinese?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Yes. Choose the book’s language in Settings: English, Chinese or both together. In a single language, tap a paragraph to see its translation. The interface follows your system language: Chinese on a Chinese system, English otherwise.</p></details>
+        <details><summary><span>Is the book finished?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Yes. All 187 chapters are in the app, with no empty ones, plus a guide and four appendices.</p></details>
+      </div>
+      <p class="more-help">More answers on the <a href="https://teancum.me/csbook-support/">support page</a>, or email <a href="mailto:dongxiyunei@gmail.com">dongxiyunei@gmail.com</a></p>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <img class="icon" src="../icon-192.png" width="96" height="96" alt="" loading="lazy">
+      <h2>Start with one bit. Read one section today.</h2>
+      <p>Bits to Qubits (计算机科学全书), for iPhone, iPad and Mac.</p>
+      <div class="cta">
+        <span class="btn btn-primary soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><span>Coming soon to the App Store</span></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 TeancumTian · Company and product names in the book are used for illustration and belong to their owners</p>
+    <nav aria-label="Footer"><a href="https://teancum.me/csbook-support/">Support</a><a href="https://teancum.me/csbook-support/privacy.html">Privacy</a><a href="https://teancum.me/csbook-support/terms.html">Terms</a><a href="mailto:dongxiyunei@gmail.com">Contact</a><a href="../" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+  </div>
+</footer>
+
+<script>
+  // 顶栏滚动后加一条细线
+  const bar = document.getElementById('bar');
+  addEventListener('scroll', () => bar.classList.toggle('scrolled', scrollY > 8), { passive: true });
+  // 手动切语言：记下来，下次打开不再按系统语言跳
+  document.querySelectorAll('[data-lang]').forEach(a => a.addEventListener('click', () => {
+    try { localStorage.setItem('csbook.lang', a.dataset.lang); } catch (e) {}
+  }));
+</script>
+</body>
+</html>
